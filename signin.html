@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Stall - Sign In form</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .card {
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border: none;
+      }
+      .btn-primary {
+        background: linear-gradient(45deg, #28a745 0%, #20c997 100%);
+        border: none;
+        padding: 15px;
+        font-weight: bold;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+      }
+      .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+      }
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .signin-head {
+        color: #28a745;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .signin-header {
+        color: rgb(0, 0, 0);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .link-text {
+        color: #28a745;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+      .link-text:hover {
+        color: #218838;
+        text-decoration: underline;
+      }
+      .welcome-user {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 10px;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+          <div class="card mt-5 shadow-lg">
+            <div class="card-body p-5">
+              <div class="text-center mb-4">
+                <h1 class="signin-head">📚 Book Stall Management</h1>
+                <h3 class="signin-header">Sign In</h3>
+                <p class="text-white-50">Sign in to your account</p>
+              </div>
+
+              <!-- Welcome message for registered user -->
+              <div id="welcomeMessage" class="welcome-user d-none">
+                <div class="text-center text-black">
+                  <h5>Hello <span id="userName"></span>!</h5>
+                  <p class="mb-0">
+                    You just created your account. Please sign in.
+                  </p>
+                </div>
+              </div>
+
+              <form class="row g-3 needs-validation" novalidate id="signinForm">
+                <div class="col-12">
+                  <label for="signinEmail" class="form-label fw-bold"
+                    >Email Address</label
+                  >
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="signinEmail"
+                    required
+                  />
+                  <div class="invalid-feedback">
+                    Please provide a valid email address.
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label for="signinPassword" class="form-label fw-bold"
+                    >Password</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="signinPassword"
+                    required
+                    minlength="8"
+                  />
+                  <div class="invalid-feedback">
+                    Please enter your password.
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="rememberMe"
+                    />
+                    <label class="form-check-label" for="rememberMe">
+                      Remember me
+                    </label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <button class="btn btn-primary w-100" type="submit">
+                    <span id="signinText"> Sign In</span>
+                    <span
+                      id="signinSpinner"
+                      class="spinner-border spinner-border-sm d-none"
+                      role="status"
+                    ></span>
+                  </button>
+                </div>
+                <div class="col-12 text-center">
+                  <p class="mb-0">
+                    Don't have an account?
+                    <a href="signup.html" class="link-text fw-bold fs-5"
+                      >Sign Up →</a
+                    >
+                  </p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("signinForm");
+        const signinEmail = document.getElementById("signinEmail");
+        const signinPassword = document.getElementById("signinPassword");
+        const signinText = document.getElementById("signinText");
+        const signinSpinner = document.getElementById("signinSpinner");
+        const welcomeMessage = document.getElementById("welcomeMessage");
+        const userName = document.getElementById("userName");
+
+        // Check if user just signed up
+        const userData = localStorage.getItem("bookstall_user");
+        if (userData) {
+          const user = JSON.parse(userData);
+          userName.textContent = user.fullName;
+          welcomeMessage.classList.remove("d-none");
+        }
+
+        // Form submission
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          if (!form.checkValidity()) {
+            event.stopPropagation();
+            form.classList.add("was-validated");
+            return;
+          }
+
+          // Show loading
+          signinText.classList.add("d-none");
+          signinSpinner.classList.remove("d-none");
+
+          // Simulate login
+          setTimeout(() => {
+            const email = signinEmail.value;
+            const savedUser = JSON.parse(
+              localStorage.getItem("bookstall_user") || "{}",
+            );
+
+            // Simple validation (in real app, check against database)
+            if (email === savedUser.email) {
+              // Save login state
+              localStorage.setItem("bookstall_logged_in", "true");
+              localStorage.setItem("bookstall_user_email", email);
+
+              alert(
+                ` Welcome back to Book Stall!\nRedirecting to Dashboard...`,
+              );
+
+              // Redirect to dashboard (you can change this to your dashboard file)
+              window.location.href = "dashboard.html"; // Change this to your actual dashboard file
+            } else {
+              alert(" No account found with this email. Please sign up first!");
+              signinText.classList.remove("d-none");
+              signinSpinner.classList.add("d-none");
+            }
+          }, 1500);
+        });
+      });
+    </script>
+  </body>
+</html>

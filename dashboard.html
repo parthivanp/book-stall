@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Stall Management</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        transition: all 0.3s ease;
+      }
+
+      body.dark-theme {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: #ecf0f1;
+      }
+
+      .dashboard {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 250px;
+        background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+        color: white;
+        padding: 30px 20px;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+        border-right: 4px solid #f39c12;
+      }
+
+      .sidebar h2 {
+        color: #e74c3c;
+        margin-bottom: 30px;
+        font-size: 24px;
+        text-align: center;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .nav-link {
+        display: block;
+        color: #bdc3c7;
+        text-decoration: none;
+        padding: 15px 20px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        font-size: 16px;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background: #3498db;
+        color: white;
+        transform: translateX(5px);
+      }
+
+      .maincontent {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 25px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
+
+      body.dark-theme .header {
+        background: rgba(52, 73, 94, 0.95);
+      }
+
+      .header h2 {
+        color: #2c3e50;
+        font-size: 28px;
+      }
+
+      body.dark-theme .header h2 {
+        color: #ecf0f1;
+      }
+
+      .theme-btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .theme-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .form-section {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+      }
+
+      body.dark-theme .form-section {
+        background: rgba(52, 73, 94, 0.95);
+      }
+
+      .form-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+
+      .form-group input {
+        padding: 15px;
+        border: 2px solid #bdc3c7;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      }
+
+      .form-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+      }
+
+      .add-btn,
+      .update-btn,
+      .cancel-btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .add-btn {
+        background: #27ae60;
+        color: white;
+      }
+
+      .update-btn {
+        background: #f39c12;
+        color: white;
+      }
+
+      .cancel-btn {
+        background: #e74c3c;
+        color: white;
+      }
+
+      .add-btn:hover,
+      .update-btn:hover,
+      .cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .search-section {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+      }
+
+      body.dark-theme .search-section {
+        background: rgba(52, 73, 94, 0.95);
+      }
+
+      #search {
+        width: 100%;
+        padding: 18px 25px;
+        border: 2px solid #bdc3c7;
+        border-radius: 50px;
+        font-size: 16px;
+        background: white;
+      }
+
+      body.dark-theme #search {
+        background: #34495e;
+        color: #ecf0f1;
+        border-color: #7f8c8d;
+      }
+
+      #search:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      }
+
+      .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      body.dark-theme .table-container {
+        background: rgba(52, 73, 94, 0.95);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 20px 15px;
+        text-align: center;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      td {
+        padding: 20px 15px;
+        border-bottom: 1px solid #ecf0f1;
+        text-align: center;
+        vertical-align: middle;
+      }
+
+      body.dark-theme td {
+        border-bottom-color: #7f8c8d;
+      }
+
+      tbody tr:hover {
+        background: rgba(52, 152, 219, 0.1);
+        transform: scale(1.01);
+        transition: all 0.3s ease;
+      }
+
+      .book-image {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .edit-btn {
+        background: #f39c12;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-right: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .delete-btn {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .edit-btn:hover {
+        background: #e67e22;
+        transform: translateY(-2px);
+      }
+
+      .delete-btn:hover {
+        background: #c0392b;
+        transform: translateY(-2px);
+      }
+
+      .no-books {
+        text-align: center;
+        padding: 50px;
+        color: #7f8c8d;
+        font-size: 18px;
+      }
+
+      @media (max-width: 768px) {
+        .dashboard {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+        }
+
+        .form-group {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard">
+      <div class="sidebar">
+        <h2>📚 Book Stall</h2>
+        <a href="#dashboard" class="nav-link active">Dashboard</a>
+        <a href="#manage-books" class="nav-link">Manage Books</a>
+        <a href="#reports" class="nav-link">Reports</a>
+        <a href="#settings" class="nav-link">Settings</a>
+      </div>
+      <div class="maincontent">
+        <div class="header">
+          <h2>Book Management Dashboard</h2>
+          <div class="header-actions">
+            <button id="toggleTheme" class="theme-btn">🌙</button>
+          </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+          <div class="form-group">
+            <input type="text" id="bookName" placeholder="Book Name" />
+            <input type="text" id="authorName" placeholder="Author Name" />
+            <input
+              type="url"
+              id="bookImage"
+              placeholder="Book Image URL (optional)"
+            />
+          </div>
+          <div class="form-buttons">
+            <button id="addBtn" class="add-btn">➕ Add Book</button>
+
+            <button id="updateBtn" class="update-btn" style="display: none">
+              Update Book
+            </button>
+            <button id="cancelBtn" class="cancel-btn" style="display: none">
+              ❌ Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+          <input
+            type="text"
+            id="search"
+            placeholder=" Search by book name or author..."
+          />
+        </div>
+
+        <!-- Books Table -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Image</th>
+                <th>Book Name</th>
+                <th>Author</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookTable">
+              <!-- Books will be displayed here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Initialize books array and DOM elements
+      let books = [];
+      let editIndex = -1;
+
+      const bookName = document.getElementById("bookName");
+      const authorName = document.getElementById("authorName");
+      const bookImage = document.getElementById("bookImage");
+      const bookTable = document.getElementById("bookTable");
+      const addBtn = document.getElementById("addBtn");
+      const updateBtn = document.getElementById("updateBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const searchInput = document.getElementById("search");
+      const toggleTheme = document.getElementById("toggleTheme");
+
+      // Load books from localStorage on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        loadBooks();
+        displayBooks(books);
+        attachEventListeners();
+      });
+
+      // Event Listeners
+      function attachEventListeners() {
+        addBtn.addEventListener("click", addBook);
+        updateBtn.addEventListener("click", updateBook);
+        cancelBtn.addEventListener("click", cancelEdit);
+        searchInput.addEventListener("keyup", filterBooks);
+        toggleTheme.addEventListener("click", toggleThemeMode);
+      }
+
+      // ADD/EDIT BOOK
+      function addBook() {
+        const name = bookName.value.trim();
+        const author = authorName.value.trim();
+        const image =
+          bookImage.value.trim() ||
+          "https://via.placeholder.com/60x80/3498db/ffffff?text=No+Image";
+
+        if (name === "" || author === "") {
+          alert("Please fill book name and author!");
+          return;
+        }
+
+        if (editIndex === -1) {
+          // Add new book
+          books.push({
+            name,
+            author,
+            image,
+          });
+        } else {
+          // Update existing book
+          books[editIndex] = { name, author, image };
+          editIndex = -1;
+          updateBtn.style.display = "none";
+          addBtn.style.display = "block";
+          cancelBtn.style.display = "none";
+          addBtn.textContent = "➕ Add Book";
+        }
+
+        clearForm();
+        displayBooks(books);
+        saveBooks();
+      }
+
+      // UPDATE BOOK
+      function updateBook() {
+        addBtn.click(); // Reuse addBook logic for update
+      }
+
+      // CANCEL EDIT
+      function cancelEdit() {
+        editIndex = -1;
+        updateBtn.style.display = "none";
+        addBtn.style.display = "block";
+        cancelBtn.style.display = "none";
+        addBtn.textContent = "➕ Add Book";
+        clearForm();
+      }
+
+      // EDIT BOOK
+      function editBook(index) {
+        const book = books[index];
+        bookName.value = book.name;
+        authorName.value = book.author;
+        bookImage.value = book.image;
+
+        editIndex = index;
+        updateBtn.style.display = "inline-block";
+        addBtn.style.display = "none";
+        cancelBtn.style.display = "inline-block";
+        addBtn.textContent = "➕ Add Book";
+
+        // Scroll to form
+        document
+          .querySelector(".form-section")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // DELETE BOOK
+      function deleteBook(index) {
+        if (confirm("Are you sure you want to delete this book?")) {
+          books.splice(index, 1);
+          displayBooks(books);
+          saveBooks();
+        }
+      }
+
+      // DISPLAY BOOKS
+      const displayBooks = (data) => {
+        bookTable.innerHTML = "";
+
+        if (data.length === 0) {
+          bookTable.innerHTML =
+            '<tr><td colspan="5" class="no-books">No books found. Add your first book! 📚</td></tr>';
+          return;
+        }
+
+        data.forEach((book, index) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+      <td>${index + 1}</td>
+      <td><img src="${book.image}" alt="${book.name}" class="book-image" onerror="this.src='https://via.placeholder.com/60x80/3498db/ffffff?text=No+Image'"></td>
+      <td>${book.name}</td>
+      <td>${book.author}</td>
+      <td>
+        <button class="edit-btn" onclick="editBook(${index})"> Edit</button>
+        <button class="delete-btn" onclick="deleteBook(${index})"> Delete</button>
+      </td>
+    `;
+          bookTable.appendChild(row);
+        });
+      };
+
+      // FILTER BOOKS
+      const filterBooks = () => {
+        const searchValue = searchInput.value.toLowerCase();
+        const filtered = books.filter(
+          (book) =>
+            book.name.toLowerCase().includes(searchValue) ||
+            book.author.toLowerCase().includes(searchValue),
+        );
+        displayBooks(filtered);
+      };
+
+      // CLEAR FORM
+      function clearForm() {
+        bookName.value = "";
+        authorName.value = "";
+        bookImage.value = "";
+      }
+
+      // LOCAL STORAGE FUNCTIONS
+      function saveBooks() {
+        localStorage.setItem("books", JSON.stringify(books));
+      }
+
+      function loadBooks() {
+        const saved = localStorage.getItem("books");
+        if (saved) {
+          books = JSON.parse(saved);
+        }
+      }
+
+      // THEME TOGGLE
+      function toggleThemeMode() {
+        document.body.classList.toggle("dark-theme");
+        const isDark = document.body.classList.contains("dark-theme");
+        toggleTheme.textContent = isDark ? "☀️" : "🌙";
+        localStorage.setItem("darkTheme", isDark);
+      }
+
+      // Load theme preference
+      const savedTheme = localStorage.getItem("darkTheme");
+      if (savedTheme === "true") {
+        document.body.classList.add("dark-theme");
+        toggleTheme.textContent = "☀️";
+      }
+    </script>
+  </body>
+</html>
